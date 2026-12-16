@@ -12,7 +12,7 @@ import (
 )
 
 func CopyIgnoredFiles(sourceRoot, targetPath string, ignorePatterns []string, verbose bool) error {
-	allFiles, err := getIgnoredFilesBase(sourceRoot)
+	allFiles, err := getIgnoredFilesPruned(sourceRoot, ignorePatterns)
 	if err != nil {
 		return err
 	}
