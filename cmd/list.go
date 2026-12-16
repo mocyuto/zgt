@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -13,20 +14,34 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var listShowPath bool
+
 var listCmd = &cobra.Command{
 	Use:     "list",
 	Aliases: []string{"ls"},
 	Short:   "List all worktrees with PR status",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return ListWorktrees()
+		return ListWorktrees(listShowPath)
 	},
 }
 
 func init() {
+	listCmd.Flags().BoolVarP(&listShowPath, "path", "p", false, "show the worktree path column")
 	rootCmd.AddCommand(listCmd)
 }
 
-func ListWorktrees() error {
+// 表示用worktree名（メイン: (main)、zgt add作成: 指定名、その他: ディレクトリ名）
+func worktreeName(path string, isMain bool) string {
+	if isMain {
+		return "(main)"
+	}
+	if name := state.OriginalBranch(path); name != "" {
+		return name
+	}
+	return filepath.Base(path)
+}
+
+func ListWorktrees(showPath bool) error {
 	wts, err := git.GetWorktrees()
 	if err != nil {
 		return err
@@ -61,9 +76,13 @@ func ListWorktrees() error {
 	}
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "PATH\tCOMMIT\tBRANCH\tSTATUS\tPORTS\tPROFILE")
+	header := "NAME\tCOMMIT\tBRANCH\tSTATUS\tPORTS\tPROFILE"
+	if showPath {
+		header += "\tPATH"
+	}
+	fmt.Fprintln(w, header)
 
-	for _, wt := range wts {
+	for i, wt := range wts {
 		// Check for local changes
 		hasChanges, _ := git.CheckLocalChanges(wt.Path)
 		wt.HasLocalChanges = hasChanges
@@ -112,7 +131,12 @@ func ListWorktrees() error {
 			profileStr = p
 		}
 
-		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\n", wt.Path, head, branchName, statusStr, portStr, profileStr)
+		// porcelain出力の先頭がメインworktree
+		line := fmt.Sprintf("%s\t%s\t%s\t%s\t%s\t%s", worktreeName(wt.Path, i == 0), head, branchName, statusStr, portStr, profileStr)
+		if showPath {
+			line += "\t" + wt.Path
+		}
+		fmt.Fprintln(w, line)
 	}
 	w.Flush()
 
