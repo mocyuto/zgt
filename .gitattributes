@@ -1,0 +1,5 @@
+# rulesync generated files (sources: .rulesync/)
+/AGENTS.md linguist-generated=true
+/CLAUDE.md linguist-generated=true
+/.agents/skills/** linguist-generated=true
+/.claude/skills/** linguist-generated=true
