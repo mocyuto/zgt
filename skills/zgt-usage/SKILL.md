@@ -49,6 +49,7 @@ Use `zgt rm <branch>` to cleanup.
 
 - `zgt env`: Outputs export commands for environment variables (eval "$(zgt env)").
 - `zgt ports`: Shows port assignments.
+- `zgt list` / `zgt ls`: Lists worktrees with commit, branch, PR status, `[DIRTY]`, ports and profile. The `NAME` column is the name given to `zgt add` (`(main)` for the main worktree, directory name for worktrees not created by `zgt`). Use `-p`/`--path` to also show the worktree path.
 - `zgt tmux open [branch]`: Opens or activates the tmux window for a worktree. Opens an interactive TUI if no branch is specified. Use `--profile <name>` to override (and persist) the profile used for window name and pane commands, mirroring `zgt add --profile`. In TUI mode the same profile is applied to all selected worktrees.
 - `zgt tmux close <branch>`: Gracefully closes the tmux window for a worktree.
 - `zgt tmux ls`: Lists tmux sessions/windows/panes with Running/Waiting status and an `[agent: status]` badge for any pane running an opencode / Claude Code session (green=working, cyan=ask, gray=idle).

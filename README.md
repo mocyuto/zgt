@@ -135,7 +135,7 @@ zgt sync --ignore "node_modules,temp"
 
 ### 5. Monitoring Assignments (`list` / `ports`)
 
-- `list`: Shows which worktrees are active, their branch status, GitHub PR details, assigned ports, and whether they have uncommitted changes (`[DIRTY]`).
+- `list`: Shows which worktrees are active, their branch status, GitHub PR details, assigned ports, and whether they have uncommitted changes (`[DIRTY]`). The `NAME` column shows the name given to `zgt add` (`(main)` for the main worktree, the directory name for worktrees not created by `zgt`). Use `-p` / `--path` to also show the worktree path.
 - `ports`: Shows the mapping of worktree paths to their assigned port indexes and actual port numbers. Use `-a` / `--all` to see assignments across all projects.
 
 ### 6. Other Commands
