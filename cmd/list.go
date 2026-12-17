@@ -41,24 +41,40 @@ func worktreeName(path string, isMain bool) string {
 	return filepath.Base(path)
 }
 
+// ブランチ名→PR情報（同一ブランチは番号最大のPR）
+func fetchPRMap() map[string]git.PRInfo {
+	prMap := make(map[string]git.PRInfo)
+	if !git.HasGh() {
+		return prMap
+	}
+	prs, err := git.GetPRs()
+	if err != nil {
+		return prMap
+	}
+	for _, pr := range prs {
+		if existing, ok := prMap[pr.HeadRefName]; !ok || pr.Number > existing.Number {
+			prMap[pr.HeadRefName] = pr
+		}
+	}
+	return prMap
+}
+
 func ListWorktrees(showPath bool) error {
 	wts, err := git.GetWorktrees()
 	if err != nil {
 		return err
 	}
 
-	prMap := make(map[string]git.PRInfo)
-	if git.HasGh() {
-		prs, err := git.GetPRs()
-		if err == nil {
-			for _, pr := range prs {
-				// Keep the latest PR for the same branch
-				if existing, ok := prMap[pr.HeadRefName]; !ok || pr.Number > existing.Number {
-					prMap[pr.HeadRefName] = pr
-				}
-			}
-		}
+	// PR取得（ネットワーク）とgit statusを並行実行
+	prCh := make(chan map[string]git.PRInfo, 1)
+	go func() { prCh <- fetchPRMap() }()
+
+	paths := make([]string, len(wts))
+	for i, wt := range wts {
+		paths[i] = wt.Path
 	}
+	dirty := git.CheckLocalChangesAll(paths)
+	prMap := <-prCh
 
 	_ = state.LoadState()
 	portsMap := make(map[string]map[string]int)
@@ -83,9 +99,7 @@ func ListWorktrees(showPath bool) error {
 	fmt.Fprintln(w, header)
 
 	for i, wt := range wts {
-		// Check for local changes
-		hasChanges, _ := git.CheckLocalChanges(wt.Path)
-		wt.HasLocalChanges = hasChanges
+		wt.HasLocalChanges = dirty[i]
 
 		head := wt.HEAD
 		if len(head) > 7 {
