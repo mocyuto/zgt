@@ -44,3 +44,7 @@ jobs:
       - name: Run JS status-plugin tests
         if: always()
         run: mise run test-js
+
+      - name: Check rulesync generated files
+        if: always()
+        run: mise run rulesync-check

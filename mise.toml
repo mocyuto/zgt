@@ -1,6 +1,8 @@
 [tools]
 go = "1.24.1"
 bun = "latest"
+node = "24"
+"npm:rulesync" = "50.0.0"
 
 [tasks.test]
 run = "go test ./..."
@@ -10,3 +12,11 @@ run = "bun test internal/agentstatus/assets/"
 
 [tasks.test-all]
 depends = ["test", "test-js"]
+
+[tasks.rulesync]
+description = "Generate AGENTS.md, CLAUDE.md and skills from .rulesync/"
+run = "rulesync generate"
+
+[tasks.rulesync-check]
+description = "Check generated AI rule files are up to date"
+run = "rulesync generate --check"

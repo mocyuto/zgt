@@ -504,7 +504,7 @@ zgt skill install
 
 ## 開発・テスト
 
-ツールチェーン（Go・Bun）のバージョンは [`mise.toml`](./mise.toml) で管理しています。初回は `mise install` を実行し、以降は mise タスクを使います。
+ツールチェーン（Go・Bun・Node.js・rulesync）のバージョンは [`mise.toml`](./mise.toml) で管理しています。初回は `mise install` を実行し、以降は mise タスクを使います。
 
 ```bash
 mise install
@@ -521,6 +521,13 @@ bun test internal/agentstatus/assets/
 ```
 
 opencode 用ステータスプラグイン（`internal/agentstatus/assets/zgt-status.js`）の状態遷移テストは同ディレクトリにあり、プラグインを編集したら `mise run test-js` で確認してください。
+
+このリポジトリ用の AI エージェントのルール・スキル（`AGENTS.md`、`CLAUDE.md`、`.agents/skills/`、`.claude/skills/`）は [rulesync](https://github.com/dyoshikawa/rulesync) で生成しています。`.rulesync/` 配下のソースを編集して再生成してください。生成物が最新かどうかは CI でチェックしています。
+
+```bash
+mise run rulesync        # rulesync generate
+mise run rulesync-check  # rulesync generate --check
+```
 
 ## よくある質問 (FAQ)
 
