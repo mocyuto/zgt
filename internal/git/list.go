@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"encoding/json"
 	"os/exec"
+	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/mocyuto/zgt/internal/logger"
 )
@@ -102,4 +104,22 @@ func CheckLocalChanges(wtPath string) (bool, error) {
 		return false, err
 	}
 	return len(strings.TrimSpace(string(out))) > 0, nil
+}
+
+// CheckLocalChangesAll 各worktreeの未コミット変更有無を並列取得（失敗時はfalse）
+func CheckLocalChangesAll(paths []string) []bool {
+	res := make([]bool, len(paths))
+	sem := make(chan struct{}, runtime.NumCPU())
+	var wg sync.WaitGroup
+	for i, p := range paths {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			res[i], _ = CheckLocalChanges(p)
+		}()
+	}
+	wg.Wait()
+	return res
 }
