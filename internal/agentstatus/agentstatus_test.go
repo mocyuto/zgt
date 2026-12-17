@@ -222,6 +222,7 @@ func TestListStatuses(t *testing.T) {
 func TestPruneStaleRemovesOldRecords(t *testing.T) {
 	withTempHome(t)
 	dir, _ := os.MkdirTemp("", "zgt-wt-*")
+	dir, _ = filepath.EvalSymlinks(dir)
 	if err := SetStatus(dir, AgentClaude, StatusWorking, ""); err != nil {
 		t.Fatal(err)
 	}
