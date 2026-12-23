@@ -11,6 +11,7 @@ import (
 // Context holds information for template placeholders
 type Context struct {
 	Path          string
+	Name          string // Worktree name as shown in `zgt ls` ("main" for the main worktree)
 	Branch        string
 	Repo          string // Main project root directory name
 	CurrentDir    string // Current working directory name
