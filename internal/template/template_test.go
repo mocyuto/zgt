@@ -22,6 +22,11 @@ func TestReplace(t *testing.T) {
 			expected: "echo /path/to/repo-branch",
 		},
 		{
+			name:     "Replace Name",
+			tmpl:     "name {{.Name}}",
+			expected: "name wt-name",
+		},
+		{
 			name:     "Replace Branch",
 			tmpl:     "checkout {{.Branch}}",
 			expected: "checkout branch",
@@ -86,6 +91,7 @@ func TestReplace(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := Context{
 				Path:          "/path/to/repo-branch",
+				Name:          "wt-name",
 				Branch:        "branch",
 				Repo:          "repo",
 				CurrentDir:    "curr-dir",

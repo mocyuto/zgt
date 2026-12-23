@@ -13,6 +13,7 @@
 #   {{.Repo}}           main project root directory name
 #   {{.Branch}}         target branch name ("zgt add")
 #   {{.Path}}           absolute path of the worktree
+#   {{.Name}}           worktree name shown in "zgt ls" ("main" for the main worktree)
 #   {{.CurrentDir}}     current working directory name
 #   {{.CurrentBranch}}  branch name where zgt was invoked
 #   {{.Profile}}        selected profile name (empty for default)

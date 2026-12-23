@@ -261,6 +261,16 @@ func OriginalBranch(path string) string {
 	return ""
 }
 
+// WorktreeName returns the display name of the linked worktree rooted exactly
+// at path: the branch recorded at `zgt add` time, or the directory name if
+// unknown. State must be loaded.
+func WorktreeName(path string) string {
+	if name := OriginalBranch(path); name != "" {
+		return name
+	}
+	return filepath.Base(path)
+}
+
 // FindPathsByBranch returns existing worktree paths (sorted) whose recorded
 // original branch equals branch within the given project.
 func FindPathsByBranch(projectName, branch string) []string {

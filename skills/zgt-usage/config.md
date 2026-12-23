@@ -155,6 +155,7 @@ Placeholders can be used in `hooks`, `env`, and `tmux.window_name`.
 | Placeholder          | Description                              |
 | :------------------- | :--------------------------------------- |
 | `{{.Path}}`          | Absolute path of the worktree directory. |
+| `{{.Name}}`          | Worktree name shown in the `NAME` column of `zgt ls` (`main` for the main worktree). Not guaranteed to be unique, e.g. when a linked worktree is also named `main`. |
 | `{{.Repo}}`          | Name of the main project root directory. |
 | `{{.CurrentDir}}`    | Current working directory name.          |
 | `{{.Branch}}`        | Target branch name. Stays the branch used at `zgt add` even after switching branches inside the worktree. |

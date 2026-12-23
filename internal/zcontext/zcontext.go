@@ -39,6 +39,7 @@ func NewWithProfile(path, targetBranch, profile string) template.Context {
 
 	return template.Context{
 		Path:          path,
+		Name:          worktreeName(path, mainRoot),
 		Branch:        targetBranch,
 		Repo:          filepath.Base(mainRoot),
 		CurrentDir:    filepath.Base(currentRoot),
@@ -46,4 +47,21 @@ func NewWithProfile(path, targetBranch, profile string) template.Context {
 		CurrentBranch: currentBranch,
 		Profile:       profile,
 	}
+}
+
+// テンプレート用worktree名（メイン: main、その他: zgt lsのNAMEと同じ）
+func worktreeName(path, mainRoot string) string {
+	// 指定パスの記録を優先（大文字小文字の表記違い対策）
+	if name := state.OriginalBranch(path); name != "" {
+		return name
+	}
+	// サブディレクトリからの実行対策
+	root, err := gitroot.GetGitRootFromPath(path)
+	if err != nil {
+		root = path
+	}
+	if mainRoot != "" && state.NormalizePath(root) == state.NormalizePath(mainRoot) {
+		return "main"
+	}
+	return state.WorktreeName(root)
 }
