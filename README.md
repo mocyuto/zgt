@@ -349,7 +349,7 @@ hooks:
 
 #### Available Placeholders
 
-Placeholders can be used in `hooks`, `env`, and `tmux.window_name` values.
+Placeholders can be used in `hooks`, `env`, `tmux.window_name`, and `tmux.panes[].commands` values.
 
 | Placeholder          | Description                                                   |
 | :------------------- | :------------------------------------------------------------ |
@@ -465,7 +465,7 @@ You can use functions to transform placeholder values.
 | `hostname` | Replaces hostname-unsafe characters (`_`, `/`) with `-`. | `{{.Branch \| hostname}}`->`feat-test` |
 | `shellquote` | Quotes the value as a single POSIX shell word. | `{{.Branch \| shellquote}}`->`'feat/test'` |
 
-Branch names, and paths derived from them, may contain shell metacharacters such as `$(...)`. In `hooks` and `tmux.panes[].commands`, always add `| shellquote` to every placeholder (e.g. `cd {{.Path | shellquote}}`), and remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed (`'Cleanup for {{.Branch}}'` -> `Cleanup for {{.Branch | shellquote}}`). Do not use it in `env` or `tmux.window_name`, where the quotes would become part of the value.
+Branch names, and worktree names and paths derived from them, may contain shell metacharacters such as `$(...)`. In `hooks` and `tmux.panes[].commands`, always add `| shellquote` to every placeholder (e.g. `cd {{.Path | shellquote}}`), and remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed (`'Cleanup for {{.Branch}}'` -> `Cleanup for {{.Branch | shellquote}}`). Do not use it in `env` or `tmux.window_name`, where the quotes would become part of the value.
 
 ### Tmux Integration
 

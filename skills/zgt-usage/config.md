@@ -150,7 +150,7 @@ replaces `panes`, and ORs `enabled`/`keep_open`).
 
 ## Placeholders
 
-Placeholders can be used in `hooks`, `env`, and `tmux.window_name`.
+Placeholders can be used in `hooks`, `env`, `tmux.window_name`, and `tmux.panes[].commands`.
 
 | Placeholder          | Description                              |
 | :------------------- | :--------------------------------------- |

@@ -340,7 +340,7 @@ hooks:
 
 #### 使用可能なプレースホルダー
 
-プレースホルダーは `hooks`、`env`、および `tmux.window_name` で利用可能です。
+プレースホルダーは `hooks`、`env`、`tmux.window_name`、および `tmux.panes[].commands` で利用可能です。
 
 | プレースホルダー     | 説明                                             |
 | :------------------- | :----------------------------------------------- |
@@ -429,7 +429,7 @@ profiles:
 | `hostname` | ホスト名として無効な文字（`_`, `/`）を `-` に置換する。 | `{{.Branch \| hostname}}`->`feat-test` |
 | `shellquote` | 値をPOSIXシェルの1単語としてクォートする。 | `{{.Branch \| shellquote}}`->`'feat/test'` |
 
-ブランチ名と、それを含むパスには、`$(...)` などのシェルのメタ文字が入ることがあります。`hooks` と `tmux.panes[].commands` では、すべてのプレースホルダーに `| shellquote` を付け(例: `cd {{.Path | shellquote}}`)、外側の引用符は外してください。引用符の中に書くと値が裸になり、実行されるおそれがあります(`'Cleanup for {{.Branch}}'` → `Cleanup for {{.Branch | shellquote}}`)。`env` と `tmux.window_name` では引用符が値に含まれてしまうため、使わないでください。
+ブランチ名と、それを含むワークツリー名やパスには、`$(...)` などのシェルのメタ文字が入ることがあります。`hooks` と `tmux.panes[].commands` では、すべてのプレースホルダーに `| shellquote` を付け(例: `cd {{.Path | shellquote}}`)、外側の引用符は外してください。引用符の中に書くと値が裸になり、実行されるおそれがあります(`'Cleanup for {{.Branch}}'` → `Cleanup for {{.Branch | shellquote}}`)。`env` と `tmux.window_name` では引用符が値に含まれてしまうため、使わないでください。
 
 ### Tmux 連携
 
