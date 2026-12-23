@@ -13,7 +13,8 @@ import (
 )
 
 func TestEnvCmd_ShellSafe(t *testing.T) {
-	t.Setenv("HOME", t.TempDir()) // 実stateの読み込み防止
+	home := t.TempDir()
+	t.Setenv("HOME", home) // 実stateの読み込み防止
 	t.Chdir(t.TempDir())
 	branch := "f$(echo${IFS}PWN)"
 	for _, args := range [][]string{
@@ -30,7 +31,7 @@ func TestEnvCmd_ShellSafe(t *testing.T) {
 		Ports: map[string]int{"api": 3000},
 		Env: map[string]string{
 			"ZGT_T_BRANCH": "{{.Branch}}",
-			"ZGT_T_HOME":   "$HOME/`echo x`",
+			"ZGT_T_HOME":   "$HOME/`echo x`/{{.Branch}}",
 			"ZGT_T_QUOTE":  "it's",
 		},
 	}
@@ -46,9 +47,9 @@ func TestEnvCmd_ShellSafe(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, runErr)
 
-	// eval後の値がリテラルのままであることの確認
+	// 設定の変数だけの展開と、プレースホルダー値の維持の確認
 	out, err := exec.Command("/bin/sh", "-c",
 		`eval "$1"; printf '%s\n' "$ZGT_T_BRANCH" "$ZGT_T_HOME" "$ZGT_T_QUOTE"`, "sh", string(script)).Output()
 	require.NoError(t, err)
-	assert.Equal(t, branch+"\n$HOME/`echo x`\nit's\n", string(out))
+	assert.Equal(t, branch+"\n"+home+"/x/"+branch+"\nit's\n", string(out))
 }

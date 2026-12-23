@@ -30,17 +30,17 @@ func ShellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
+var funcMap = template.FuncMap{
+	"hostname":   toHostname,
+	"shellquote": ShellQuote,
+}
+
 // Replace replaces placeholders in the template string with values from the context.
 // It uses text/template for substitution and supports custom functions.
 // Available functions:
 // - hostname: replaces '_' and '/' with '-'
 // - shellquote: quotes the value as a single POSIX shell word
 func Replace(tmpl string, ctx Context) string {
-	funcMap := template.FuncMap{
-		"hostname":   toHostname,
-		"shellquote": ShellQuote,
-	}
-
 	t, err := template.New("zgt").Funcs(funcMap).Parse(tmpl)
 	if err != nil {
 		// Fallback to original string if template parsing fails

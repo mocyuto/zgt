@@ -291,7 +291,7 @@ eval "$(zgt env)"
 echo $COMPOSE_PROJECT_NAME # zgt-myrepo
 ```
 
-Values are exported literally: `$HOME` or `$(...)` in a value is not expanded by `eval`.
+`$HOME` and `$(...)` written in a value are expanded by `eval` (e.g. `PATH: "$HOME/bin:$PATH"`), but not in hooks. Values from placeholders are passed literally, so `shellquote` is not needed here. Inside `$(...)`, wrap paths in single quotes (`$(basename '{{.Path}}')`) to prevent word splitting. The exception is a value that your config evaluates again as code: use `shellquote` in nested shells (`$(sh -c 'echo {{.Branch | shellquote}}')`), and do not use placeholders in `eval` or arithmetic (`$((...))`).
 
 These variables are also available during [Custom Hooks](#custom-hooks) execution.
 
@@ -465,7 +465,7 @@ You can use functions to transform placeholder values.
 | `hostname` | Replaces hostname-unsafe characters (`_`, `/`) with `-`. | `{{.Branch \| hostname}}`->`feat-test` |
 | `shellquote` | Quotes the value as a single POSIX shell word. | `{{.Branch \| shellquote}}`->`'feat/test'` |
 
-Branch names, and worktree names and paths derived from them, may contain shell metacharacters such as `$(...)`. In `hooks` and `tmux.panes[].commands`, always add `| shellquote` to every placeholder (e.g. `cd {{.Path | shellquote}}`), and remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed (`'Cleanup for {{.Branch}}'` -> `Cleanup for {{.Branch | shellquote}}`). Do not use it in `env` or `tmux.window_name`, where the quotes would become part of the value.
+Branch names, and worktree names and paths derived from them, may contain shell metacharacters such as `$(...)`. In `hooks` and `tmux.panes[].commands`, always add `| shellquote` to every placeholder (e.g. `cd {{.Path | shellquote}}`), and remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed (`'Cleanup for {{.Branch}}'` -> `Cleanup for {{.Branch | shellquote}}`). Do not use it in `tmux.window_name` or, except in nested shells, in `env`: the quotes would become part of the value.
 
 ### Tmux Integration
 

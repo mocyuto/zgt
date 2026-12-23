@@ -81,9 +81,8 @@ Usage: eval "$(zgt env)"`,
 
 			// ProfileEnv returns merged top-level + profile env.
 			mergedEnv := config.ProfileEnv(profile)
-			replacedEnv := template.ReplaceMap(mergedEnv, ctx)
-			for k, v := range replacedEnv {
-				fmt.Printf("export %s=%s\n", k, template.ShellQuote(v))
+			for k, v := range mergedEnv {
+				fmt.Println(template.ExportStatement(k, v, ctx))
 			}
 		}
 

@@ -282,7 +282,7 @@ eval "$(zgt env)"
 echo $COMPOSE_PROJECT_NAME # zgt-myrepo
 ```
 
-値はそのままの文字列としてエクスポートされます。値に `$HOME` や `$(...)` を書いても `eval` 時に展開されません。
+値に書いた `$HOME` や `$(...)` は `eval` 時に展開されます(例: `PATH: "$HOME/bin:$PATH"`)。フックでは展開されません。プレースホルダーから入った値は文字列のまま渡るため、ここでは `shellquote` は不要です。`$(...)` の中では、空白で分割されないようにパスを単一引用符で囲んでください(`$(basename '{{.Path}}')`)。ただし、設定側で値をもう一度コードとして評価する場合は例外です。入れ子のシェルでは `shellquote` を使い(`$(sh -c 'echo {{.Branch | shellquote}}')`)、`eval` と算術式(`$((...))`)ではプレースホルダーを使わないでください。
 
 これらの環境変数は、[カスタムフック](#カスタムフック) の実行時にも適用されます。
 
@@ -429,7 +429,7 @@ profiles:
 | `hostname` | ホスト名として無効な文字（`_`, `/`）を `-` に置換する。 | `{{.Branch \| hostname}}`->`feat-test` |
 | `shellquote` | 値をPOSIXシェルの1単語としてクォートする。 | `{{.Branch \| shellquote}}`->`'feat/test'` |
 
-ブランチ名と、それを含むワークツリー名やパスには、`$(...)` などのシェルのメタ文字が入ることがあります。`hooks` と `tmux.panes[].commands` では、すべてのプレースホルダーに `| shellquote` を付け(例: `cd {{.Path | shellquote}}`)、外側の引用符は外してください。引用符の中に書くと値が裸になり、実行されるおそれがあります(`'Cleanup for {{.Branch}}'` → `Cleanup for {{.Branch | shellquote}}`)。`env` と `tmux.window_name` では引用符が値に含まれてしまうため、使わないでください。
+ブランチ名と、それを含むワークツリー名やパスには、`$(...)` などのシェルのメタ文字が入ることがあります。`hooks` と `tmux.panes[].commands` では、すべてのプレースホルダーに `| shellquote` を付け(例: `cd {{.Path | shellquote}}`)、外側の引用符は外してください。引用符の中に書くと値が裸になり、実行されるおそれがあります(`'Cleanup for {{.Branch}}'` → `Cleanup for {{.Branch | shellquote}}`)。`tmux.window_name` と、入れ子のシェルを除く `env` では、引用符が値に含まれてしまうため、使わないでください。
 
 ### Tmux 連携
 

@@ -69,7 +69,7 @@ ports:
 
 ### `env`
 
-Custom environment variables that can include placeholders. These are exported via `zgt env` as literal strings (`$HOME` or `$(...)` in a value is not expanded by `eval`).
+Custom environment variables that can include placeholders. These are exported via `zgt env`. `$HOME` and `$(...)` written in a value are expanded by `eval "$(zgt env)"` (not in hooks), while values from placeholders are passed literally. Inside `$(...)`, wrap paths in single quotes (`$(basename '{{.Path}}')`) to prevent word splitting. Exception: values your config evaluates again as code. Use `shellquote` in nested shells (`$(sh -c 'echo {{.Branch | shellquote}}')`), and do not use placeholders in `eval` or arithmetic.
 
 ```yaml
 env:
@@ -166,7 +166,7 @@ Placeholders can be used in `hooks`, `env`, `tmux.window_name`, and `tmux.panes[
 ### Template Functions
 
 - `hostname`: Replaces `_` and `/` with `-`.
-- `shellquote`: Quotes the value as a single POSIX shell word. Always use it for every placeholder in `hooks` and `tmux.panes[].commands` (e.g. `cd {{.Path | shellquote}}`), because branch names, worktree names, and paths may contain shell metacharacters. Remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed. Do not use it in `env` or `tmux.window_name`.
+- `shellquote`: Quotes the value as a single POSIX shell word. Always use it for every placeholder in `hooks` and `tmux.panes[].commands` (e.g. `cd {{.Path | shellquote}}`), because branch names, worktree names, and paths may contain shell metacharacters. Remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed. Do not use it in `tmux.window_name` or, except in nested shells, in `env`.
 
 ## Inspecting Configuration (`config`)
 
