@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -35,10 +34,7 @@ func worktreeName(path string, isMain bool) string {
 	if isMain {
 		return "(main)"
 	}
-	if name := state.OriginalBranch(path); name != "" {
-		return name
-	}
-	return filepath.Base(path)
+	return state.WorktreeName(path)
 }
 
 // ブランチ名→PR情報（同一ブランチは番号最大のPR）
