@@ -10,7 +10,7 @@ git_hooks:
   shared: true
 hooks:
   add:
-    - "tmux new-window -d -n [{{.Repo}}]{{.Branch}} -c {{.Path}} 'claude; exec $SHELL'"
+    - "tmux new-window -d -n [{{.Repo | shellquote}}]{{.Branch | shellquote}} -c {{.Path | shellquote}} 'claude; exec $SHELL'"
   rm:
     - "git pull origin main:main"
 
@@ -19,7 +19,7 @@ tmux:
   window_name: "[{{.Repo}}]{{.Branch}}"
   panes:
     - commands:
-        - "echo 'Welcome to {{.Repo}}'"
+        - "echo Welcome to {{.Repo | shellquote}}"
         - "ls -F"
     - id: "server"
       split: "horizontal"

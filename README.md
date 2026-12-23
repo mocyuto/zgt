@@ -291,6 +291,8 @@ eval "$(zgt env)"
 echo $COMPOSE_PROJECT_NAME # zgt-myrepo
 ```
 
+Values are exported literally: `$HOME` or `$(...)` in a value is not expanded by `eval`.
+
 These variables are also available during [Custom Hooks](#custom-hooks) execution.
 
 ### Custom Ignore Patterns
@@ -338,11 +340,11 @@ Hooks allow you to run automated shell commands when worktrees are managed.
 hooks:
   # Commands to run after 'add'
   add:
-    - "tmux new-window -n [{{.Repo}}]{{.Branch}} -c {{.Path}}"
-    - "echo 'Welcome to {{.Repo}}'"
+    - "tmux new-window -n [{{.Repo | shellquote}}]{{.Branch | shellquote}} -c {{.Path | shellquote}}"
+    - "echo Welcome to {{.Repo | shellquote}}"
   # Commands to run after 'remove'
   rm:
-    - "echo 'Cleanup for {{.Branch}}'"
+    - "echo Cleanup for {{.Branch | shellquote}}"
 ```
 
 #### Available Placeholders
@@ -460,6 +462,9 @@ You can use functions to transform placeholder values.
 | Function   | Description                                              | Example                                |
 | :--------- | :------------------------------------------------------- | :------------------------------------- |
 | `hostname` | Replaces hostname-unsafe characters (`_`, `/`) with `-`. | `{{.Branch \| hostname}}`->`feat-test` |
+| `shellquote` | Quotes the value as a single POSIX shell word. | `{{.Branch \| shellquote}}`->`'feat/test'` |
+
+Branch names, and paths derived from them, may contain shell metacharacters such as `$(...)`. In `hooks` and `tmux.panes[].commands`, always add `| shellquote` to every placeholder (e.g. `cd {{.Path | shellquote}}`), and remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed (`'Cleanup for {{.Branch}}'` -> `Cleanup for {{.Branch | shellquote}}`). Do not use it in `env` or `tmux.window_name`, where the quotes would become part of the value.
 
 ### Tmux Integration
 

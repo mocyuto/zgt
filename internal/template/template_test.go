@@ -1,6 +1,7 @@
 package template
 
 import (
+	"os/exec"
 	"reflect"
 	"testing"
 
@@ -67,6 +68,18 @@ func TestReplace(t *testing.T) {
 			expected: "echo -path-to-repo-branch",
 			path:     "/path/to/repo-branch",
 		},
+		{
+			name:     "Replace Branch with shellquote function",
+			tmpl:     "echo {{.Branch | shellquote}}",
+			expected: `echo 'f$(echo${IFS}PWN)'`,
+			branch:   "f$(echo${IFS}PWN)",
+		},
+		{
+			name:     "Chain hostname and shellquote",
+			tmpl:     "echo {{.Branch | hostname | shellquote}}",
+			expected: "echo 'feat-test'",
+			branch:   "feat/test",
+		},
 	}
 
 	for _, tt := range tests {
@@ -91,6 +104,22 @@ func TestReplace(t *testing.T) {
 				t.Errorf("Replace() = %v, want %v", got, tt.expected)
 			}
 		})
+	}
+}
+
+func TestShellQuote(t *testing.T) {
+	for _, s := range []string{
+		"", "plain", "a b", "it's", "''", "$HOME", "$(echo PWN)", "`echo PWN`",
+		`back\slash`, `"dq"`, "a;b|c&d", "#x", "line1\nline2", "日本語",
+	} {
+		// 実シェルでの往復確認
+		out, err := exec.Command("/bin/sh", "-c", "printf %s "+ShellQuote(s)).Output()
+		if err != nil {
+			t.Fatalf("sh failed for %q: %v", s, err)
+		}
+		if string(out) != s {
+			t.Errorf("ShellQuote(%q) round trip = %q", s, out)
+		}
 	}
 }
 

@@ -83,7 +83,7 @@ Usage: eval "$(zgt env)"`,
 			mergedEnv := config.ProfileEnv(profile)
 			replacedEnv := template.ReplaceMap(mergedEnv, ctx)
 			for k, v := range replacedEnv {
-				fmt.Printf("export %s=%q\n", k, v)
+				fmt.Printf("export %s=%s\n", k, template.ShellQuote(v))
 			}
 		}
 

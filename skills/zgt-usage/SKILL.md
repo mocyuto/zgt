@@ -75,3 +75,4 @@ Status records are keyed by worktree path under `~/.config/zgt/agent-status/` an
 3. **Configuration**: If the user needs specific files copied, suggest adding them to the `ignore` list in `zgt.config.yml`.
 4. **Cleanup**: Proactively suggest `zgt rm` when a task is completed and the PR is merged.
 5. **Hostname Compatibility**: If using placeholders for hostnames (e.g., in tmux window names or environment variables), use the `hostname` function to replace illegal characters: `{{.Branch | hostname}}`.
+6. **Shell Safety**: In `hooks` and tmux pane commands, write placeholders as `{{.Branch | shellquote}}` because branch names may contain shell metacharacters. Remove any surrounding quotes: inside quotes the value becomes unquoted and can be executed.

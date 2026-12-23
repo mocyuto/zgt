@@ -282,6 +282,8 @@ eval "$(zgt env)"
 echo $COMPOSE_PROJECT_NAME # zgt-myrepo
 ```
 
+値はそのままの文字列としてエクスポートされます。値に `$HOME` や `$(...)` を書いても `eval` 時に展開されません。
+
 これらの環境変数は、[カスタムフック](#カスタムフック) の実行時にも適用されます。
 
 ### カスタム無視パターン
@@ -329,11 +331,11 @@ git_hooks:
 hooks:
   # 'add'（作成）後に実行するコマンド
   add:
-    - "tmux new-window -n [{{.Repo}}]{{.Branch}} -c {{.Path}}"
-    - "echo 'Welcome to {{.Repo}}'"
+    - "tmux new-window -n [{{.Repo | shellquote}}]{{.Branch | shellquote}} -c {{.Path | shellquote}}"
+    - "echo Welcome to {{.Repo | shellquote}}"
   # 'remove'（削除）後に実行するコマンド
   rm:
-    - "echo 'Cleanup for {{.Branch}}'"
+    - "echo Cleanup for {{.Branch | shellquote}}"
 ```
 
 #### 使用可能なプレースホルダー
@@ -424,6 +426,9 @@ profiles:
 | 関数       | 説明                                                    | 例                                     |
 | :--------- | :------------------------------------------------------ | :------------------------------------- |
 | `hostname` | ホスト名として無効な文字（`_`, `/`）を `-` に置換する。 | `{{.Branch \| hostname}}`->`feat-test` |
+| `shellquote` | 値をPOSIXシェルの1単語としてクォートする。 | `{{.Branch \| shellquote}}`->`'feat/test'` |
+
+ブランチ名と、それを含むパスには、`$(...)` などのシェルのメタ文字が入ることがあります。`hooks` と `tmux.panes[].commands` では、すべてのプレースホルダーに `| shellquote` を付け(例: `cd {{.Path | shellquote}}`)、外側の引用符は外してください。引用符の中に書くと値が裸になり、実行されるおそれがあります(`'Cleanup for {{.Branch}}'` → `Cleanup for {{.Branch | shellquote}}`)。`env` と `tmux.window_name` では引用符が値に含まれてしまうため、使わないでください。
 
 ### Tmux 連携
 
