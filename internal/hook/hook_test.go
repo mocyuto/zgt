@@ -178,3 +178,21 @@ func TestRunHooks_PortEnvInjection(t *testing.T) {
 		t.Errorf("hook saw ports %q, want %q", got, "3004,8084")
 	}
 }
+
+func TestRunHooks_ShellQuote(t *testing.T) {
+	config.AppConfig = config.Config{}
+	defer func() { config.AppConfig = config.Config{} }()
+	config.AppConfig.Hooks.Add = []string{"printf '%s %s' {{.Branch | shellquote}} {{.Name | shellquote}} > out.txt"}
+
+	t.Chdir(t.TempDir())
+	branch := "f$(echo${IFS}PWN)"
+	RunHooks("add", template.Context{Path: ".", Name: branch, Branch: branch})
+
+	out, err := os.ReadFile("out.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := branch + " " + branch; string(out) != want {
+		t.Errorf("got %q, want %q", out, want)
+	}
+}

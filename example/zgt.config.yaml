@@ -17,6 +17,9 @@
 #   {{.CurrentDir}}     current working directory name
 #   {{.CurrentBranch}}  branch name where zgt was invoked
 #   {{.Profile}}        selected profile name (empty for default)
+#
+# In hooks and tmux pane commands, add `| shellquote` (without surrounding
+# quotes) because branch names may contain shell metacharacters.
 
 ports:
   api: 3000
@@ -33,14 +36,14 @@ env:
 
 hooks:
   add:
-    # `cd {{.Path}} &&` ensures docker compose picks up THIS worktree's
+    # `cd {{.Path | shellquote}} &&` ensures docker compose picks up THIS worktree's
     # docker-compose.yaml (compose resolves relative paths against the
     # shell CWD, and zgt runs hooks from where you invoked `zgt add`).
     # API_PORT and ENVOY_PORT are auto-exported into the hook subprocess
     # from `zgt`'s port table, so compose sees them without `eval zgt env`.
-    - "cd {{.Path}} && docker compose up -d api envoy"
+    - "cd {{.Path | shellquote}} && docker compose up -d api envoy"
   rm:
-    - "cd {{.Path}} && docker compose down"
+    - "cd {{.Path | shellquote}} && docker compose down"
 
 git_hooks:
   enabled: true
@@ -50,13 +53,13 @@ tmux:
   panes:
     - id: main
       commands:
-        - "echo 'Welcome to {{.Repo}} ({{.Branch}})'"
+        - "echo Welcome to {{.Repo | shellquote}} on {{.Branch | shellquote}}"
     - id: server
       target: "main"
       split: horizontal
       size: "30%"
       commands:
-        - "cd {{.Path}} && docker compose logs -f api envoy"
+        - "cd {{.Path | shellquote}} && docker compose logs -f api envoy"
 
 # ---------------------------------------------------------------------------
 # Profiles
@@ -93,18 +96,18 @@ profiles:
     hooks:
       add:
         # Profile hooks run AFTER top-level hooks. Order matters:
-        #   1. top-level: `cd {{.Path}} && docker compose up -d api envoy`
+        #   1. top-level: `cd {{.Path | shellquote}} && docker compose up -d api envoy`
         #      -- no DB because db is gated by `profiles: [db]` in
         #      docker-compose.yaml; the empty pgdata volume is NOT created
         #      because db is not started. Safe.
         #   2. this hook: copy the main DB's volume into THIS worktree's
         #      compose project, then bring up the isolated DB together with
         #      api+envoy (re-running api/envoy is a no-op if already up).
-        - "cd {{.Path}} && ./scripts/db-clone.sh && docker compose --profile db up -d db api envoy"
+        - "cd {{.Path | shellquote}} && ./scripts/db-clone.sh && docker compose --profile db up -d db api envoy"
       rm:
         # Tear down api/envoy (top-level `cd && down`) first, then this
         # profile-specific hook wipes the isolated DB volume.
-        - "cd {{.Path}} && docker compose --profile db down -v"
+        - "cd {{.Path | shellquote}} && docker compose --profile db down -v"
     # The migration profile gets its own tmux window name and an extra pane
     # tailing the isolated DB logs. keep_open is OR-ed on so `zgt rm` leaves
     # the window alive for post-mortem inspection.
@@ -114,15 +117,15 @@ profiles:
       panes:
         - id: main
           commands:
-            - "echo 'Welcome to {{.Repo}} ({{.Branch}}) [migration]'"
+            - "echo Welcome to {{.Repo | shellquote}} on {{.Branch | shellquote}} for migration"
         - id: server
           target: "main"
           split: horizontal
           size: "30%"
           commands:
-            - "cd {{.Path}} && docker compose logs -f api envoy"
+            - "cd {{.Path | shellquote}} && docker compose logs -f api envoy"
         - id: dblogs
           target: "server"
           split: vertical
           commands:
-            - "cd {{.Path}} && docker compose --profile db logs -f db"
+            - "cd {{.Path | shellquote}} && docker compose --profile db logs -f db"
