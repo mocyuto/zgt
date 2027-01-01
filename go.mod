@@ -1,6 +1,6 @@
 module github.com/mocyuto/zgt
 
-go 1.24.1
+go 1.25.0
 
 require (
 	github.com/gdamore/tcell/v2 v2.13.8
@@ -29,5 +29,5 @@ require (
 	github.com/subosito/gotenv v1.6.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/term v0.37.0 // indirect
-	golang.org/x/text v0.31.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
 )
